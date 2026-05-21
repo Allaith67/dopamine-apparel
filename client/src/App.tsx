@@ -9,6 +9,7 @@ import Account from "./pages/Account";
 import Checkout from "./pages/Checkout";
 import Orders from "./pages/Orders";
 import VirtualTryOn from "./pages/VirtualTryOn";
+import AdminPanel from "./pages/AdminPanel";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -19,6 +20,7 @@ function Router() {
       <Route path={"/checkout"} component={Checkout} />
       <Route path={"/orders"} component={Orders} />
       <Route path={"/virtual-try-on"} component={VirtualTryOn} />
+      <Route path={"/admin"} component={AdminPanel} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />
