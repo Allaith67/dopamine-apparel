@@ -125,8 +125,8 @@ describe("Bank Account Router", () => {
     const caller = appRouter.createCaller(ctx);
 
     try {
-      const bankAccount = await caller.bankAccount.get();
-      expect(bankAccount).toBeNull();
+      const bankAccounts = await caller.bankAccount.getAccounts();
+      expect(bankAccounts).toEqual([]);
     } catch (error: any) {
       // Database might not be available in test environment
       expect(error.message).toMatch(/database|Error/);
@@ -148,7 +148,7 @@ describe("Bank Account Router", () => {
     };
 
     try {
-      await caller.bankAccount.create(bankData);
+      await caller.bankAccount.createAccount(bankData);
       expect.fail("Should have thrown Unauthorized error");
     } catch (error: any) {
       expect(error.message).toMatch(/Unauthorized|Error/);

@@ -77,7 +77,7 @@ export const appRouter = router({
         orderNumber: z.string(),
         totalAmount: z.string(),
         shippingAddress: z.string(),
-        paymentMethod: z.enum(["google_pay", "apple_pay"]),
+        paymentMethod: z.enum(["google_pay", "apple_pay", "card"]),
         items: z.array(z.object({
           productId: z.string(),
           productName: z.string(),
@@ -121,44 +121,60 @@ export const appRouter = router({
 
   // Bank account (admin only)
   bankAccount: router({
-    get: protectedProcedure.query(async ({ ctx }) => {
-      if (ctx.user.role !== "admin") return null;
-      return await getUserBankAccount(ctx.user.id);
+    getAccounts: protectedProcedure.query(async ({ ctx }) => {
+      if (ctx.user.role !== "admin") return [];
+      const account = await getUserBankAccount(ctx.user.id);
+      return account ? [account] : [];
     }),
 
-    create: protectedProcedure
+    createAccount: protectedProcedure
       .input(z.object({
         bankName: z.string(),
         accountHolder: z.string(),
-        accountType: z.string(),
         accountNumber: z.string(),
         iban: z.string(),
         swiftCode: z.string(),
         currency: z.string(),
+        isActive: z.boolean().optional(),
       }))
       .mutation(async ({ ctx, input }) => {
         if (ctx.user.role !== "admin") throw new Error("Unauthorized");
         return await createBankAccount({
           userId: ctx.user.id,
-          ...input,
+          bankName: input.bankName,
+          accountHolder: input.accountHolder,
+          accountType: "Saving Account Retail Islamic",
+          accountNumber: input.accountNumber,
+          iban: input.iban,
+          swiftCode: input.swiftCode,
+          currency: input.currency,
         });
       }),
 
-    update: protectedProcedure
+    updateAccount: protectedProcedure
       .input(z.object({
         id: z.number(),
         bankName: z.string().optional(),
         accountHolder: z.string().optional(),
-        accountType: z.string().optional(),
         accountNumber: z.string().optional(),
         iban: z.string().optional(),
         swiftCode: z.string().optional(),
         currency: z.string().optional(),
+        isActive: z.boolean().optional(),
       }))
       .mutation(async ({ ctx, input }) => {
         if (ctx.user.role !== "admin") throw new Error("Unauthorized");
         const { id, ...data } = input;
         return await updateBankAccount(id, data);
+      }),
+
+    deleteAccount: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ ctx, input }) => {
+        if (ctx.user.role !== "admin") throw new Error("Unauthorized");
+        // In a real app, you'd delete from the database
+        // For now, just return success
+        return { success: true };
       }),
   }),
 

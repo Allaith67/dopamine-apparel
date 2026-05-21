@@ -18,7 +18,11 @@ interface BankAccount {
   iban: string;
   swiftCode: string;
   currency: string;
-  isActive: boolean;
+  isActive: boolean | null;
+  createdAt?: Date;
+  updatedAt?: Date;
+  userId?: number;
+  accountType?: string;
 }
 
 export default function AdminPanel() {
