@@ -10,6 +10,7 @@ import "./index.css";
 
 const queryClient = new QueryClient();
 
+// Only redirect to login for protected routes, not for public pages
 const redirectToLoginIfUnauthorized = (error: unknown) => {
   if (!(error instanceof TRPCClientError)) return;
   if (typeof window === "undefined") return;
@@ -18,7 +19,13 @@ const redirectToLoginIfUnauthorized = (error: unknown) => {
 
   if (!isUnauthorized) return;
 
-  window.location.href = getLoginUrl();
+  // Only redirect if on a protected page
+  const protectedRoutes = ['/account', '/checkout', '/orders', '/admin', '/virtual-try-on'];
+  const isProtectedRoute = protectedRoutes.some(route => window.location.pathname.startsWith(route));
+  
+  if (isProtectedRoute) {
+    window.location.href = getLoginUrl();
+  }
 };
 
 queryClient.getQueryCache().subscribe(event => {
